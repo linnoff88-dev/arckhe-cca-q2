@@ -18,7 +18,7 @@
 
   --success: #4ade80;
   --success-subtle: rgba(74, 222, 128, 0.12);
-  --warning: #fbbf24;
+  --warning: #AA85B1;
   --warning-subtle: rgba(251, 191, 36, 0.12);
   --danger: #f87171;
   --danger-subtle: rgba(248, 113, 113, 0.12);
@@ -145,7 +145,7 @@ h4 { font-size: 1.1rem; }
 }
 
 .nav-brand-site {
-  color: #38bdf8;
+  color: #697B93;
   font-weight: 600;
   font-size: 1rem;
   transition: color var(--duration) var(--ease);

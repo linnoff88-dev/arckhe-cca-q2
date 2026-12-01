@@ -144,7 +144,7 @@ Inverter o fluxo: em vez de **ler -> testar**, vai para **testar -> errar -> apr
 ## Estrutura de Arquivos Planejada
 
 ```
-cca-q2/
+arckhe-cca-q2/
 ├── index.html                    # Landing page com mapa visual
 ├── doc/
 │   ├── BRIEFING_CURSO.md         # Este documento
