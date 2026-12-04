@@ -1,543 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flashcards â€” CCA-Q2</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
-  <style>
-    /* Deck selector pills */
-    .deck-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      justify-content: center;
-      margin-bottom: var(--space-xl);
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-
-    .deck-pill {
-      padding: 0.4em 1em;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all var(--duration) var(--ease);
-      font-family: var(--font);
-    }
-
-    .deck-pill:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
-    }
-
-    .deck-pill.active {
-      color: #fff;
-      border-color: transparent;
-    }
-
-    .deck-pill[data-deck="all"].active { background: var(--accent); }
-    .deck-pill[data-deck="d1"].active { background: var(--d1); }
-    .deck-pill[data-deck="d2"].active { background: var(--d2); }
-    .deck-pill[data-deck="d3"].active { background: var(--d3); }
-    .deck-pill[data-deck="d4"].active { background: var(--d4); }
-    .deck-pill[data-deck="d5"].active { background: var(--d5); }
-    .deck-pill[data-deck="golden"].active { background: var(--warning); color: #0f1117; }
-
-    /* Card area */
-    .card-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: var(--space-lg);
-      margin-bottom: var(--space-2xl);
-    }
-
-    .card-counter {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    /* 3D flip card */
-    .flashcard-wrapper {
-      perspective: 1200px;
-      width: 100%;
-      max-width: 600px;
-      height: 340px;
-      cursor: pointer;
-    }
-
-    .flashcard {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transform-style: preserve-3d;
-      transition: transform 0.6s var(--ease);
-    }
-
-    .flashcard.flipped {
-      transform: rotateY(180deg);
-    }
-
-    .flashcard-face {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-xl) var(--space-2xl);
-      text-align: center;
-    }
-
-    .flashcard-front {
-      background: var(--bg-card);
-    }
-
-    .flashcard-back {
-      background: var(--bg-surface);
-      transform: rotateY(180deg);
-    }
-
-    .flashcard-domain {
-      position: absolute;
-      top: var(--space-md);
-      left: var(--space-md);
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.2em 0.7em;
-      border-radius: 999px;
-    }
-
-    .flashcard-label {
-      position: absolute;
-      top: var(--space-md);
-      right: var(--space-md);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .flashcard-text {
-      font-size: 1.15rem;
-      line-height: 1.5;
-      font-weight: 500;
-    }
-
-    .flashcard-back .flashcard-text {
-      font-weight: 400;
-      color: var(--text-secondary);
-      font-size: 1.05rem;
-    }
-
-    /* Domain colors for card badge */
-    .domain-d1 { background: var(--d1-subtle); color: var(--d1); }
-    .domain-d2 { background: var(--d2-subtle); color: var(--d2); }
-    .domain-d3 { background: var(--d3-subtle); color: var(--d3); }
-    .domain-d4 { background: var(--d4-subtle); color: var(--d4); }
-    .domain-d5 { background: var(--d5-subtle); color: var(--d5); }
-    .domain-golden { background: var(--warning-subtle); color: var(--warning); }
-
-    /* Rating buttons */
-    .rating-buttons {
-      display: flex;
-      gap: var(--space-md);
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .rating-btn {
-      padding: 0.6em 1.6em;
-      border-radius: var(--radius-md);
-      font-weight: 600;
-      font-size: 0.95rem;
-      border: 1px solid;
-      cursor: pointer;
-      transition: all var(--duration) var(--ease);
-      font-family: var(--font);
-      min-width: 120px;
-    }
-
-    .rating-btn:hover {
-      transform: translateY(-2px);
-    }
-
-    .rating-btn.rate-bad {
-      background: var(--danger-subtle);
-      border-color: rgba(248, 113, 113, 0.3);
-      color: var(--danger);
-    }
-    .rating-btn.rate-bad:hover {
-      background: rgba(248, 113, 113, 0.2);
-    }
-
-    .rating-btn.rate-ok {
-      background: var(--warning-subtle);
-      border-color: rgba(251, 191, 36, 0.3);
-      color: var(--warning);
-    }
-    .rating-btn.rate-ok:hover {
-      background: rgba(251, 191, 36, 0.2);
-    }
-
-    .rating-btn.rate-good {
-      background: var(--success-subtle);
-      border-color: rgba(74, 222, 128, 0.3);
-      color: var(--success);
-    }
-    .rating-btn.rate-good:hover {
-      background: rgba(74, 222, 128, 0.2);
-    }
-
-    .rating-hint {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    /* Navigation arrows */
-    .card-nav {
-      display: flex;
-      align-items: center;
-      gap: var(--space-lg);
-    }
-
-    .nav-arrow {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 1.2rem;
-      transition: all var(--duration) var(--ease);
-      font-family: var(--font);
-    }
-
-    .nav-arrow:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
-      background: var(--bg-card-hover);
-    }
-
-    .nav-arrow:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
-    /* Stats dashboard */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: var(--space-md);
-      margin-top: var(--space-lg);
-    }
-
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-lg);
-      transition: all var(--duration) var(--ease);
-    }
-
-    .stat-card:hover {
-      border-color: var(--border-hover);
-    }
-
-    .stat-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-sm);
-    }
-
-    .stat-card-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-    }
-
-    .stat-card-count {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .stat-card .progress {
-      margin-top: var(--space-sm);
-    }
-
-    .stat-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: var(--space-xs);
-    }
-
-    /* Overall progress */
-    .overall-progress {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--space-xl);
-      margin-bottom: var(--space-xl);
-    }
-
-    .overall-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-md);
-    }
-
-    .overall-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-    }
-
-    .overall-pct {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .overall-progress .progress {
-      height: 10px;
-    }
-
-    .reset-btn {
-      margin-top: var(--space-md);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-family: var(--font);
-      text-decoration: underline;
-      transition: color var(--duration) var(--ease);
-    }
-
-    .reset-btn:hover {
-      color: var(--danger);
-    }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center;
-      padding: var(--space-3xl) var(--space-xl);
-      color: var(--text-muted);
-    }
-
-    .empty-state h3 {
-      margin-bottom: var(--space-sm);
-      color: var(--text-secondary);
-    }
-
-    /* Keyboard shortcuts */
-    .shortcuts {
-      display: flex;
-      gap: var(--space-lg);
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: var(--space-lg);
-      padding-top: var(--space-lg);
-      border-top: 1px solid var(--border);
-    }
-
-    .shortcut {
-      display: flex;
-      align-items: center;
-      gap: var(--space-xs);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .shortcut kbd {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 0.1em 0.5em;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--text-secondary);
-    }
-
-    @media (max-width: 768px) {
-      .flashcard-wrapper {
-        height: 280px;
-      }
-
-      .flashcard-text {
-        font-size: 1rem;
-      }
-
-      .flashcard-back .flashcard-text {
-        font-size: 0.95rem;
-      }
-
-      .flashcard-face {
-        padding: var(--space-lg) var(--space-md);
-      }
-
-      .rating-btn {
-        min-width: 100px;
-        padding: 0.5em 1em;
-        font-size: 0.85rem;
-      }
-
-      .stats-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .shortcuts {
-        gap: var(--space-sm);
-      }
-    }
-
-    @media (max-width: 480px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Navigation -->
-  <nav class="nav">
-    <div class="container">
-      <div class="nav-brand-group"><a href="../index.html" class="nav-brand">CCA<span>-Q2</span></a><span class="nav-brand-sep">|</span><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="nav-brand-site">ARCKHÉ AI</a></div>
-      <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button>
-      <ul class="nav-links">
-        <li><a href="../index.html">Inicio</a></li>
-        <li><a href="../mapa/">Mapa</a></li>
-        <li><a href="../cenarios/">Cenarios</a></li>
-        <li><a href="./" class="active">Flashcards</a></li>
-        <li><a href="../camadas/">Camadas</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <!-- Hero -->
-  <header class="hero">
-    <div class="container">
-      <h1 class="fade-in">Flashcards</h1>
-      <p class="fade-in fade-in-delay-1">Domine os conceitos com repeticao espacada</p>
-    </div>
-  </header>
-
-  <!-- Main content -->
-  <main class="container">
-
-    <!-- Deck selector -->
-    <div class="deck-pills fade-in fade-in-delay-2" id="deckPills">
-      <button class="deck-pill active" data-deck="all">Todos</button>
-      <button class="deck-pill" data-deck="d1">D1: Arquitetura Agentica</button>
-      <button class="deck-pill" data-deck="d2">D2: Ferramentas e MCP</button>
-      <button class="deck-pill" data-deck="d3">D3: Claude Code</button>
-      <button class="deck-pill" data-deck="d4">D4: Prompt e Output</button>
-      <button class="deck-pill" data-deck="d5">D5: Contexto</button>
-      <button class="deck-pill" data-deck="golden">Regras de Ouro</button>
-    </div>
-
-    <!-- Card display -->
-    <div class="card-area" id="cardArea">
-      <div class="card-counter" id="cardCounter">1 / 55</div>
-
-      <div class="flashcard-wrapper" id="flashcardWrapper" onclick="flipCard()">
-        <div class="flashcard" id="flashcard">
-          <div class="flashcard-face flashcard-front">
-            <span class="flashcard-domain domain-d1" id="cardDomain">D1</span>
-            <span class="flashcard-label" id="cardLabelFront">Pergunta</span>
-            <div class="flashcard-text" id="cardQuestion">Carregando...</div>
-          </div>
-          <div class="flashcard-face flashcard-back">
-            <span class="flashcard-domain domain-d1" id="cardDomainBack">D1</span>
-            <span class="flashcard-label" id="cardLabelBack">Resposta</span>
-            <div class="flashcard-text" id="cardAnswer">Carregando...</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card-nav">
-        <button class="nav-arrow" id="prevBtn" onclick="prevCard()" aria-label="Anterior">&#8592;</button>
-        <div class="rating-buttons" id="ratingButtons">
-          <button class="rating-btn rate-bad" onclick="rateCard(0)">Nao sabia</button>
-          <button class="rating-btn rate-ok" onclick="rateCard(1)">Quase</button>
-          <button class="rating-btn rate-good" onclick="rateCard(2)">Sabia</button>
-        </div>
-        <button class="nav-arrow" id="nextBtn" onclick="nextCard()" aria-label="Proximo">&#8594;</button>
-      </div>
-
-      <div class="rating-hint">
-        <kbd>1</kbd> Nao sabia &nbsp; <kbd>2</kbd> Quase &nbsp; <kbd>3</kbd> Sabia
-      </div>
-    </div>
-
-    <!-- Empty state -->
-    <div class="empty-state" id="emptyState" style="display: none;">
-      <h3>Nenhum card neste dominio</h3>
-      <p>Selecione outro dominio para continuar estudando.</p>
-    </div>
-
-    <!-- Progress dashboard -->
-    <section class="section" id="statsSection">
-      <h2 class="section-title">Progresso</h2>
-      <p class="section-subtitle">Acompanhe sua evolucao por dominio</p>
-
-      <div class="overall-progress" id="overallProgress">
-        <div class="overall-header">
-          <span class="overall-title">Progresso geral</span>
-          <span class="overall-pct" id="overallPct">0%</span>
-        </div>
-        <div class="progress">
-          <div class="progress-bar" id="overallBar" style="width: 0%"></div>
-        </div>
-        <button class="reset-btn" onclick="resetProgress()">Resetar progresso</button>
-      </div>
-
-      <div class="stats-grid" id="statsGrid"></div>
-    </section>
-
-    <!-- Shortcuts -->
-    <div class="shortcuts">
-      <div class="shortcut"><kbd>Espaco</kbd> Virar card</div>
-      <div class="shortcut"><kbd>&#8592;</kbd> Anterior</div>
-      <div class="shortcut"><kbd>&#8594;</kbd> Proximo</div>
-      <div class="shortcut"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Avaliar</div>
-    </div>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container">
-      <p>CCA-Q2 â€” Preparatorio Claude Certified Architect</p>
-    </div>
-  </footer>
-
-  <script>
-    // ============================================================
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Flashcards â€” CCA-Q2</title> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"> <link rel="stylesheet" href="../css/style.css"> <style>.deck-pills{display:flex;flex-wrap:wrap;gap:var(--space-sm);justify-content:center;margin-bottom:var(--space-xl)}.deck-pill{padding:.4em 1em;border-radius:999px;font-size:.85rem;font-weight:600;border:1px solid var(--border);background:var(--bg-card);color:var(--text-secondary);cursor:pointer;transition:all var(--duration) var(--ease);font-family:var(--font)}.deck-pill:hover{border-color:var(--border-hover);color:var(--text)}.deck-pill.active{color:#fff;border-color:transparent}.deck-pill[data-deck=all].active{background:var(--accent)}.deck-pill[data-deck=d1].active{background:var(--d1)}.deck-pill[data-deck=d2].active{background:var(--d2)}.deck-pill[data-deck=d3].active{background:var(--d3)}.deck-pill[data-deck=d4].active{background:var(--d4)}.deck-pill[data-deck=d5].active{background:var(--d5)}.deck-pill[data-deck=golden].active{background:var(--warning);color:#0f1117}.card-area{display:flex;flex-direction:column;align-items:center;gap:var(--space-lg);margin-bottom:var(--space-2xl)}.card-counter{font-size:.9rem;color:var(--text-muted);font-weight:500}.flashcard-wrapper{perspective:1200px;width:100%;max-width:600px;height:340px;cursor:pointer}.flashcard{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s var(--ease)}.flashcard.flipped{transform:rotateY(180deg)}.flashcard-face{position:absolute;top:0;left:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius-lg);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:var(--space-xl) var(--space-2xl);text-align:center}.flashcard-front{background:var(--bg-card)}.flashcard-back{background:var(--bg-surface);transform:rotateY(180deg)}.flashcard-domain{position:absolute;top:var(--space-md);left:var(--space-md);font-size:.75rem;font-weight:600;padding:.2em .7em;border-radius:999px}.flashcard-label{position:absolute;top:var(--space-md);right:var(--space-md);font-size:.75rem;color:var(--text-muted);font-weight:500;text-transform:uppercase;letter-spacing:.05em}.flashcard-text{font-size:1.15rem;line-height:1.5;font-weight:500}.flashcard-back .flashcard-text{font-weight:400;color:var(--text-secondary);font-size:1.05rem}.domain-d1{background:var(--d1-subtle);color:var(--d1)}.domain-d2{background:var(--d2-subtle);color:var(--d2)}.domain-d3{background:var(--d3-subtle);color:var(--d3)}.domain-d4{background:var(--d4-subtle);color:var(--d4)}.domain-d5{background:var(--d5-subtle);color:var(--d5)}.domain-golden{background:var(--warning-subtle);color:var(--warning)}.rating-buttons{display:flex;gap:var(--space-md);justify-content:center;flex-wrap:wrap}.rating-btn{padding:.6em 1.6em;border-radius:var(--radius-md);font-weight:600;font-size:.95rem;border:1px solid;cursor:pointer;transition:all var(--duration) var(--ease);font-family:var(--font);min-width:120px}.rating-btn:hover{transform:translateY(-2px)}.rating-btn.rate-bad{background:var(--danger-subtle);border-color:rgba(248,113,113,.3);color:var(--danger)}.rating-btn.rate-bad:hover{background:rgba(248,113,113,.2)}.rating-btn.rate-ok{background:var(--warning-subtle);border-color:rgba(251,191,36,.3);color:var(--warning)}.rating-btn.rate-ok:hover{background:rgba(251,191,36,.2)}.rating-btn.rate-good{background:var(--success-subtle);border-color:rgba(74,222,128,.3);color:var(--success)}.rating-btn.rate-good:hover{background:rgba(74,222,128,.2)}.rating-hint{font-size:.75rem;color:var(--text-muted);text-align:center}.card-nav{display:flex;align-items:center;gap:var(--space-lg)}.nav-arrow{background:var(--bg-card);border:1px solid var(--border);color:var(--text-secondary);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.2rem;transition:all var(--duration) var(--ease);font-family:var(--font)}.nav-arrow:hover{border-color:var(--border-hover);color:var(--text);background:var(--bg-card-hover)}.nav-arrow:disabled{opacity:.3;cursor:not-allowed}.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-md);margin-top:var(--space-lg)}.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-lg);transition:all var(--duration) var(--ease)}.stat-card:hover{border-color:var(--border-hover)}.stat-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-sm)}.stat-card-title{font-size:.85rem;font-weight:600;color:var(--text-secondary)}.stat-card-count{font-size:.8rem;color:var(--text-muted)}.stat-card .progress{margin-top:var(--space-sm)}.stat-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:var(--space-xs)}.overall-progress{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-xl);margin-bottom:var(--space-xl)}.overall-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)}.overall-title{font-size:1.1rem;font-weight:600}.overall-pct{font-size:1.5rem;font-weight:700;color:var(--accent)}.overall-progress .progress{height:10px}.reset-btn{margin-top:var(--space-md);font-size:.8rem;color:var(--text-muted);background:0 0;border:none;cursor:pointer;font-family:var(--font);text-decoration:underline;transition:color var(--duration) var(--ease)}.reset-btn:hover{color:var(--danger)}.empty-state{text-align:center;padding:var(--space-3xl) var(--space-xl);color:var(--text-muted)}.empty-state h3{margin-bottom:var(--space-sm);color:var(--text-secondary)}.shortcuts{display:flex;gap:var(--space-lg);justify-content:center;flex-wrap:wrap;margin-top:var(--space-lg);padding-top:var(--space-lg);border-top:1px solid var(--border)}.shortcut{display:flex;align-items:center;gap:var(--space-xs);font-size:.8rem;color:var(--text-muted)}.shortcut kbd{background:var(--bg-surface);border:1px solid var(--border);border-radius:4px;padding:.1em .5em;font-family:var(--font-mono);font-size:.75rem;color:var(--text-secondary)}@media (max-width:768px){.flashcard-wrapper{height:280px}.flashcard-text{font-size:1rem}.flashcard-back .flashcard-text{font-size:.95rem}.flashcard-face{padding:var(--space-lg) var(--space-md)}.rating-btn{min-width:100px;padding:.5em 1em;font-size:.85rem}.stats-grid{grid-template-columns:1fr 1fr}.shortcuts{gap:var(--space-sm)}}@media (max-width:480px){.stats-grid{grid-template-columns:1fr}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <nav class="nav"> <div class="container"> <div class="nav-brand-group"><a href="../index.html" class="nav-brand">CCA<span>-Q2</span></a><span class="nav-brand-sep">|</span><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="nav-brand-site">Arckhé</a></div> <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Menu">&#9776;</button> <ul class="nav-links"> <li><a href="../index.html">Inicio</a></li> <li><a href="../mapa/">Mapa</a></li> <li><a href="../cenarios/">Cenarios</a></li> <li><a href="./" class="active">Flashcards</a></li> <li><a href="../camadas/">Camadas</a></li> </ul> </div> </nav> <header class="hero"> <div class="container"> <h1 class="fade-in">Flashcards</h1> <p class="fade-in fade-in-delay-1">Domine os conceitos com repeticao espacada</p> </div> </header> <main class="container"> <div class="deck-pills fade-in fade-in-delay-2" id="deckPills"> <button class="deck-pill active" data-deck="all">Todos</button> <button class="deck-pill" data-deck="d1">D1: Arquitetura Agentica</button> <button class="deck-pill" data-deck="d2">D2: Ferramentas e MCP</button> <button class="deck-pill" data-deck="d3">D3: Claude Code</button> <button class="deck-pill" data-deck="d4">D4: Prompt e Output</button> <button class="deck-pill" data-deck="d5">D5: Contexto</button> <button class="deck-pill" data-deck="golden">Regras de Ouro</button> </div> <div class="card-area" id="cardArea"> <div class="card-counter" id="cardCounter">1 / 55</div> <div class="flashcard-wrapper" id="flashcardWrapper" onclick="flipCard()"> <div class="flashcard" id="flashcard"> <div class="flashcard-face flashcard-front"> <span class="flashcard-domain domain-d1" id="cardDomain">D1</span> <span class="flashcard-label" id="cardLabelFront">Pergunta</span> <div class="flashcard-text" id="cardQuestion">Carregando...</div> </div> <div class="flashcard-face flashcard-back"> <span class="flashcard-domain domain-d1" id="cardDomainBack">D1</span> <span class="flashcard-label" id="cardLabelBack">Resposta</span> <div class="flashcard-text" id="cardAnswer">Carregando...</div> </div> </div> </div> <div class="card-nav"> <button class="nav-arrow" id="prevBtn" onclick="prevCard()" aria-label="Anterior">&#8592;</button> <div class="rating-buttons" id="ratingButtons"> <button class="rating-btn rate-bad" onclick="rateCard(0)">Nao sabia</button> <button class="rating-btn rate-ok" onclick="rateCard(1)">Quase</button> <button class="rating-btn rate-good" onclick="rateCard(2)">Sabia</button> </div> <button class="nav-arrow" id="nextBtn" onclick="nextCard()" aria-label="Proximo">&#8594;</button> </div> <div class="rating-hint"> <kbd>1</kbd> Nao sabia &nbsp; <kbd>2</kbd> Quase &nbsp; <kbd>3</kbd> Sabia </div> </div> <div class="empty-state" id="emptyState" style="display:none"> <h3>Nenhum card neste dominio</h3> <p>Selecione outro dominio para continuar estudando.</p> </div> <section class="section" id="statsSection"> <h2 class="section-title">Progresso</h2> <p class="section-subtitle">Acompanhe sua evolucao por dominio</p> <div class="overall-progress" id="overallProgress"> <div class="overall-header"> <span class="overall-title">Progresso geral</span> <span class="overall-pct" id="overallPct">0%</span> </div> <div class="progress"> <div class="progress-bar" id="overallBar" style="width:0%"></div> </div> <button class="reset-btn" onclick="resetProgress()">Resetar progresso</button> </div> <div class="stats-grid" id="statsGrid"></div> </section> <div class="shortcuts"> <div class="shortcut"><kbd>Espaco</kbd> Virar card</div> <div class="shortcut"><kbd>&#8592;</kbd> Anterior</div> <div class="shortcut"><kbd>&#8594;</kbd> Proximo</div> <div class="shortcut"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> Avaliar</div> </div> </main> <footer class="footer"> <div class="container"> <p>CCA-Q2 â€” Preparatorio Claude Certified Architect</p> </div> </footer> <script> // ============================================================
     // FLASHCARD DATA
     // ============================================================
     const ALL_CARDS = [
@@ -891,8 +383,45 @@
     // INIT
     // ============================================================
     selectDeck('all');
-    updateStats();
-  </script>
-
-</body>
-</html>
+    updateStats(); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 

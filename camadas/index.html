@@ -1,491 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<link rel="icon" href="/capa/favicon.ico" type="image/x-icon">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Camadas â€” Aprendizado em Espiral | CCA-Q2</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css">
-  <style>
-    .hero {
-      padding: 5rem 0 3rem;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
+<!DOCTYPE html> <html lang="pt-BR"> <head> <script> (function () {
+    try {
+      var html = document.documentElement;
+      var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+      var p = clone(DEF);
+      function clone(o) { var r = {}; for (var x in o) r[x] = o[x]; return r; }
+      try {
+        var raw = localStorage.getItem('arckhe.prefs');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            for (var k in DEF) if (parsed[k] != null) p[k] = parsed[k];
+          }
+        }
+      } catch (e) { p = clone(DEF); }
+      var THEMES = { 'papel': { attr: 'papel', cs: 'light' }, 'sepia': { attr: 'sepia', cs: 'light' }, 'escuro': { attr: 'escuro', cs: 'dark' }, 'dark': { attr: 'escuro', cs: 'dark' } };
+      var t = THEMES[p.theme] || THEMES['papel'];
+      html.setAttribute('data-theme', t.attr);
+      html.style.colorScheme = t.cs;
+      var font = (p.font === 'sans' || p.font === 'hyperlegible') ? p.font : 'serif';
+      html.setAttribute('data-font', font);
+      var s = html.style;
+      var scale = (+p.fontScale || 100);
+      s.setProperty('--fontscale', scale + '%');
+      html.setAttribute('data-fontscale', String(scale));
+      var lw = (+p.lineWidth || 66);
+      s.setProperty('--measure', lw + 'ch');
+      html.setAttribute('data-line-width', lw <= 62 ? 'estreito' : (lw >= 70 ? 'largo' : 'medio'));
+    } catch (err) {
+      try { document.documentElement.setAttribute('data-theme', 'papel'); document.documentElement.style.colorScheme = 'light'; } catch (e) {}
     }
-
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: -40%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 800px;
-      height: 800px;
-      background: radial-gradient(circle, rgba(212, 115, 76, 0.08) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero h1 {
-      font-size: 3rem;
-      margin-bottom: var(--space-sm);
-    }
-
-    .hero h1 .accent {
-      background: linear-gradient(135deg, var(--accent) 0%, #e8956e 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .hero p {
-      color: var(--text-secondary);
-      font-size: 1.15rem;
-      max-width: 600px;
-      margin: 0 auto;
-    }
-
-    /* Timeline */
-    .timeline {
-      position: relative;
-      max-width: 780px;
-      margin: 0 auto;
-      padding: var(--space-2xl) 0 var(--space-3xl);
-    }
-
-    .timeline::before {
-      content: '';
-      position: absolute;
-      left: 32px;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: linear-gradient(
-        to bottom,
-        var(--d1) 0%, var(--d1) 20%,
-        var(--d2) 20%, var(--d2) 40%,
-        var(--d4) 40%, var(--d4) 60%,
-        var(--d3) 60%, var(--d3) 80%,
-        var(--accent) 80%, var(--accent) 100%
-      );
-      border-radius: 999px;
-    }
-
-    .timeline-node {
-      position: relative;
-      padding-left: 80px;
-      margin-bottom: var(--space-2xl);
-    }
-
-    .timeline-node:last-child {
-      margin-bottom: 0;
-    }
-
-    .timeline-number {
-      position: absolute;
-      left: 12px;
-      top: 0;
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 1.1rem;
-      color: #fff;
-      z-index: 2;
-      box-shadow: 0 0 0 4px var(--bg);
-    }
-
-    .timeline-node:nth-child(1) .timeline-number { background: var(--d1); }
-    .timeline-node:nth-child(2) .timeline-number { background: var(--d2); }
-    .timeline-node:nth-child(3) .timeline-number { background: var(--d4); }
-    .timeline-node:nth-child(4) .timeline-number { background: var(--d3); }
-    .timeline-node:nth-child(5) .timeline-number { background: var(--accent); }
-
-    .timeline-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: var(--space-xl);
-      transition: all var(--duration) var(--ease);
-    }
-
-    .timeline-card:hover {
-      border-color: var(--border-hover);
-      background: var(--bg-card-hover);
-      transform: translateX(4px);
-    }
-
-    .timeline-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-      margin-bottom: var(--space-md);
-    }
-
-    .timeline-card h3 {
-      font-size: 1.35rem;
-    }
-
-    .timeline-week {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 500;
-      padding: 0.2em 0.7em;
-      background: var(--bg-surface);
-      border-radius: var(--radius-sm);
-    }
-
-    .timeline-desc {
-      color: var(--text-secondary);
-      margin-bottom: var(--space-md);
-      line-height: 1.7;
-    }
-
-    .timeline-topics {
-      margin-bottom: var(--space-md);
-    }
-
-    .timeline-topics h4 {
-      font-size: 0.85rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      margin-bottom: var(--space-sm);
-    }
-
-    .timeline-topics ul {
-      list-style: none;
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-xs);
-    }
-
-    .timeline-topics li {
-      padding: 0.25em 0.65em;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .timeline-project {
-      padding: var(--space-md);
-      background: var(--bg-surface);
-      border-radius: var(--radius-md);
-      margin-bottom: var(--space-md);
-      border-left: 3px solid var(--accent);
-    }
-
-    .timeline-project h4 {
-      font-size: 0.9rem;
-      margin-bottom: var(--space-xs);
-      color: var(--text);
-    }
-
-    .timeline-project p {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    .timeline-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: var(--space-sm);
-    }
-
-    .badges {
-      display: flex;
-      gap: var(--space-xs);
-      flex-wrap: wrap;
-    }
-
-    .timeline-link {
-      font-size: 0.9rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3em;
-    }
-
-    .timeline-link svg {
-      transition: transform var(--duration) var(--ease);
-    }
-
-    .timeline-link:hover svg {
-      transform: translateX(3px);
-    }
-
-    /* Reveal animations */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 2rem; }
-
-      .timeline::before {
-        left: 20px;
-      }
-
-      .timeline-number {
-        left: 0;
-        width: 40px;
-        height: 40px;
-        font-size: 1rem;
-      }
-
-      .timeline-node {
-        padding-left: 60px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="scroll-progress" id="scrollProgress"></div>
-
-  <nav class="nav" role="navigation" aria-label="Navegacao principal">
-    <div class="container">
-      <div class="nav-brand-group"><a href="../index.html" class="nav-brand">CCA<span>-Q2</span></a><span class="nav-brand-sep">|</span><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="nav-brand-site">ARCKHÉ AI</a></div>
-      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <line x1="3" y1="12" x2="21" y2="12"/>
-          <line x1="3" y1="18" x2="21" y2="18"/>
-        </svg>
-      </button>
-      <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html">Inicio</a></li>
-        <li><a href="../mapa/index.html">Mapa</a></li>
-        <li><a href="../cenarios/index.html">Cenarios</a></li>
-        <li><a href="../flashcards/index.html">Flashcards</a></li>
-        <li><a href="index.html" class="active">Camadas</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <main>
-    <section class="hero">
-      <div class="container">
-        <h1>Aprendizado em <span class="accent">Espiral</span></h1>
-        <p>5 camadas de complexidade crescente &mdash; cada uma constroi sobre a anterior</p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container">
-        <div class="timeline">
-
-          <!-- Camada 1 -->
-          <div class="timeline-node reveal">
-            <div class="timeline-number">1</div>
-            <div class="timeline-card">
-              <div class="timeline-card-header">
-                <h3>Fundamentos</h3>
-                <span class="timeline-week">Semana 1</span>
-              </div>
-              <p class="timeline-desc">Os alicerces de tudo: entenda o que e o Claude, como funciona o loop agentico e como criar sua primeira ferramenta. A base sobre a qual todas as camadas seguintes serao construidas.</p>
-              <div class="timeline-topics">
-                <h4>Topicos</h4>
-                <ul>
-                  <li>API basica do Claude</li>
-                  <li>Loop agentico (stop_reason)</li>
-                  <li>Primeira ferramenta</li>
-                  <li>Model-driven decisions</li>
-                </ul>
-              </div>
-              <div class="timeline-project">
-                <h4>Projeto Pratico</h4>
-                <p>Chatbot simples que consulta API externa via tool, com decisoes guiadas pelo modelo.</p>
-              </div>
-              <div class="timeline-footer">
-                <div class="badges">
-                  <span class="badge badge-d1">D1 Agentic</span>
-                  <span class="badge badge-d2">D2 Tools</span>
-                </div>
-                <a href="camada-1/index.html" class="timeline-link">
-                  Explorar camada
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Camada 2 -->
-          <div class="timeline-node reveal">
-            <div class="timeline-number">2</div>
-            <div class="timeline-card">
-              <div class="timeline-card-header">
-                <h3>Estrutura</h3>
-                <span class="timeline-week">Semana 2</span>
-              </div>
-              <p class="timeline-desc">Organizacao e configuracao: CLAUDE.md, commands, skills, few-shot prompting e saidas estruturadas com JSON schemas. Transforme prompts vagos em resultados previsiveis.</p>
-              <div class="timeline-topics">
-                <h4>Topicos</h4>
-                <ul>
-                  <li>CLAUDE.md e hierarquia</li>
-                  <li>Commands e Skills</li>
-                  <li>Few-shot prompting</li>
-                  <li>JSON schemas e tool_choice</li>
-                </ul>
-              </div>
-              <div class="timeline-project">
-                <h4>Projeto Pratico</h4>
-                <p>Extrator de dados que converte documentos em JSON estruturado. Evolui o chatbot da Camada 1.</p>
-              </div>
-              <div class="timeline-footer">
-                <div class="badges">
-                  <span class="badge badge-d3">D3 Claude Code</span>
-                  <span class="badge badge-d4">D4 Prompts</span>
-                </div>
-                <a href="camada-2/index.html" class="timeline-link">
-                  Explorar camada
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Camada 3 -->
-          <div class="timeline-node reveal">
-            <div class="timeline-number">3</div>
-            <div class="timeline-card">
-              <div class="timeline-card-header">
-                <h3>Confiabilidade</h3>
-                <span class="timeline-week">Semana 3</span>
-              </div>
-              <p class="timeline-desc">Garantias deterministicas com hooks, validacao com retry loops, erros estruturados e gerenciamento de contexto. Construa sistemas confiaveis em producao.</p>
-              <div class="timeline-topics">
-                <h4>Topicos</h4>
-                <ul>
-                  <li>Hooks vs Prompts</li>
-                  <li>Retry com feedback</li>
-                  <li>Erros estruturados</li>
-                  <li>Gerenciamento de contexto</li>
-                </ul>
-              </div>
-              <div class="timeline-project">
-                <h4>Projeto Pratico</h4>
-                <p>Agente de suporte com compliance via hooks, escalation patterns e handoff estruturado.</p>
-              </div>
-              <div class="timeline-footer">
-                <div class="badges">
-                  <span class="badge badge-d1">D1 Hooks</span>
-                  <span class="badge badge-d4">D4 Validacao</span>
-                  <span class="badge badge-d5">D5 Contexto</span>
-                </div>
-                <a href="camada-3/index.html" class="timeline-link">
-                  Explorar camada
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Camada 4 -->
-          <div class="timeline-node reveal">
-            <div class="timeline-number">4</div>
-            <div class="timeline-card">
-              <div class="timeline-card-header">
-                <h3>Escala</h3>
-                <span class="timeline-week">Semana 4</span>
-              </div>
-              <p class="timeline-desc">Sistemas multi-agente, MCP servers, CI/CD com Claude Code e revisao independente. Escale seus agentes para producao real.</p>
-              <div class="timeline-topics">
-                <h4>Topicos</h4>
-                <ul>
-                  <li>Multi-agente hub-and-spoke</li>
-                  <li>MCP servers (.mcp.json)</li>
-                  <li>CI/CD com -p flag</li>
-                  <li>Revisao independente</li>
-                </ul>
-              </div>
-              <div class="timeline-project">
-                <h4>Projeto Pratico</h4>
-                <p>Sistema multi-agente de pesquisa com coordenador e subagentes especializados.</p>
-              </div>
-              <div class="timeline-footer">
-                <div class="badges">
-                  <span class="badge badge-d1">D1 Multi-Agent</span>
-                  <span class="badge badge-d2">D2 MCP</span>
-                  <span class="badge badge-d3">D3 CI/CD</span>
-                </div>
-                <a href="camada-4/index.html" class="timeline-link">
-                  Explorar camada
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <!-- Camada 5 -->
-          <div class="timeline-node reveal">
-            <div class="timeline-number">5</div>
-            <div class="timeline-card">
-              <div class="timeline-card-header">
-                <h3>Simulado</h3>
-                <span class="timeline-week">Semana 5</span>
-              </div>
-              <p class="timeline-desc">Revisao completa das 5 regras de ouro, mini-quiz por dominio e dicas finais para o exame. Consolide tudo que aprendeu.</p>
-              <div class="timeline-topics">
-                <h4>Topicos</h4>
-                <ul>
-                  <li>5 Regras de Ouro</li>
-                  <li>15 questoes interativas</li>
-                  <li>Dicas para o exame</li>
-                  <li>Links de revisao</li>
-                </ul>
-              </div>
-              <div class="timeline-project">
-                <h4>Projeto Final</h4>
-                <p>Simulado completo integrando todos os dominios. Valide sua preparacao para o exame.</p>
-              </div>
-              <div class="timeline-footer">
-                <div class="badges">
-                  <span class="badge badge-d1">D1</span>
-                  <span class="badge badge-d2">D2</span>
-                  <span class="badge badge-d3">D3</span>
-                  <span class="badge badge-d4">D4</span>
-                  <span class="badge badge-d5">D5</span>
-                </div>
-                <a href="camada-5/index.html" class="timeline-link">
-                  Explorar camada
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </a>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container">
-      CCA-Q2 &mdash; Preparatorio Claude Certified Architect
-    </div>
-  </footer>
-
-  <script>
-    // Mobile nav toggle
+  })(); </script> <link rel="icon" href="/capa/favicon.ico" type="image/x-icon"> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width,initial-scale=1"> <title>Camadas â€” Aprendizado em Espiral | CCA-Q2</title> <link rel="preconnect" href="https://fonts.googleapis.com"> <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible&display=swap" rel="stylesheet"> <link rel="stylesheet" href="../css/style.css"> <style>.hero{padding:5rem 0 3rem;text-align:center;position:relative;overflow:hidden}.hero::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(circle,rgba(212,115,76,.08) 0,transparent 70%);pointer-events:none}.hero h1{font-size:3rem;margin-bottom:var(--space-sm)}.hero h1 .accent{background:linear-gradient(135deg,var(--accent) 0,#e8956e 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.hero p{color:var(--text-secondary);font-size:1.15rem;max-width:600px;margin:0 auto}.timeline{position:relative;max-width:780px;margin:0 auto;padding:var(--space-2xl) 0 var(--space-3xl)}.timeline::before{content:'';position:absolute;left:32px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--d1) 0,var(--d1) 20%,var(--d2) 20%,var(--d2) 40%,var(--d4) 40%,var(--d4) 60%,var(--d3) 60%,var(--d3) 80%,var(--accent) 80%,var(--accent) 100%);border-radius:999px}.timeline-node{position:relative;padding-left:80px;margin-bottom:var(--space-2xl)}.timeline-node:last-child{margin-bottom:0}.timeline-number{position:absolute;left:12px;top:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:#fff;z-index:2;box-shadow:0 0 0 4px var(--bg)}.timeline-node:first-child .timeline-number{background:var(--d1)}.timeline-node:nth-child(2) .timeline-number{background:var(--d2)}.timeline-node:nth-child(3) .timeline-number{background:var(--d4)}.timeline-node:nth-child(4) .timeline-number{background:var(--d3)}.timeline-node:nth-child(5) .timeline-number{background:var(--accent)}.timeline-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-xl);transition:all var(--duration) var(--ease)}.timeline-card:hover{border-color:var(--border-hover);background:var(--bg-card-hover);transform:translateX(4px)}.timeline-card-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-sm);margin-bottom:var(--space-md)}.timeline-card h3{font-size:1.35rem}.timeline-week{font-size:.8rem;color:var(--text-muted);font-weight:500;padding:.2em .7em;background:var(--bg-surface);border-radius:var(--radius-sm)}.timeline-desc{color:var(--text-secondary);margin-bottom:var(--space-md);line-height:1.7}.timeline-topics{margin-bottom:var(--space-md)}.timeline-topics h4{font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:var(--space-sm)}.timeline-topics ul{list-style:none;display:flex;flex-wrap:wrap;gap:var(--space-xs)}.timeline-topics li{padding:.25em .65em;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8rem;color:var(--text-secondary)}.timeline-project{padding:var(--space-md);background:var(--bg-surface);border-radius:var(--radius-md);margin-bottom:var(--space-md);border-left:3px solid var(--accent)}.timeline-project h4{font-size:.9rem;margin-bottom:var(--space-xs);color:var(--text)}.timeline-project p{font-size:.85rem;color:var(--text-secondary)}.timeline-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-sm)}.badges{display:flex;gap:var(--space-xs);flex-wrap:wrap}.timeline-link{font-size:.9rem;font-weight:600;display:inline-flex;align-items:center;gap:.3em}.timeline-link svg{transition:transform var(--duration) var(--ease)}.timeline-link:hover svg{transform:translateX(3px)}.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease),transform .6s var(--ease)}.reveal.visible{opacity:1;transform:translateY(0)}@media (max-width:768px){.hero h1{font-size:2rem}.timeline::before{left:20px}.timeline-number{left:0;width:40px;height:40px;font-size:1rem}.timeline-node{padding-left:60px}}/* arckhe-reading-controls */html[data-theme=papel] body{background:#F6F1E7;color:#2A2620}html[data-theme=sepia] body{background:#ECE0C9;color:#43331F}html[data-theme=escuro] body{background:#0E0D14;color:#ECE6D9}html[data-font=sans]{--serif:var(--sans)}html[data-font=hyperlegible]{--serif:"Atkinson Hyperlegible",system-ui,sans-serif;--sans:"Atkinson Hyperlegible",system-ui,sans-serif}html[data-fontscale="112"]{zoom:1.12}html[data-fontscale="125"]{zoom:1.25}html[data-fontscale="90"]{zoom:.9}html[data-font=serif] body{font-family:var(--serif,Georgia,"Times New Roman",serif)}html[data-font=sans] body{font-family:var(--sans,system-ui,Segoe UI,Roboto,sans-serif)}html[data-line-width="62"],html[data-line-width=estreito] main,html[data-line-width="62"] .wrap,html[data-line-width="62"] .container,html[data-line-width="62"] .content{max-width:54ch;margin-left:auto;margin-right:auto}html[data-line-width="70"],html[data-line-width=largo] main,html[data-line-width="70"] .wrap,html[data-line-width="70"] .container,html[data-line-width="70"] .content{max-width:78ch;margin-left:auto;margin-right:auto}.rc-panel{position:fixed;left:14px;bottom:14px;z-index:9998;display:flex;flex-wrap:wrap;gap:4px;max-width:min(560px,calc(100vw - 28px));padding:6px;border-radius:12px;background:color-mix(in srgb,var(--bg,#0E0D14) 85%,transparent);border:1px solid var(--line,#2A2637);backdrop-filter:blur(8px)}.rc-group{display:flex;overflow:hidden;border:1px solid var(--line,#2A2637);border-radius:8px}.rc-btn{background:transparent;border:0;border-right:1px solid var(--line,#2A2637);color:var(--muted,#948DA6);font:600 11px/1 var(--mono,ui-monospace,monospace);letter-spacing:.04em;padding:6px 9px;cursor:pointer}.rc-group .rc-btn:last-child{border-right:0}.rc-btn:hover{color:var(--ink,#ECE6D9);background:rgba(128,128,128,.14)}.rc-btn.is-active,.rc-btn[aria-pressed=true]{background:var(--accent,#6C67BD);color:var(--accent-ink,#FFFFFF)}@media(max-width:640px){.rc-panel{left:8px;right:8px;max-width:none}}</style> </head> <body> <div class="scroll-progress" id="scrollProgress"></div> <nav class="nav" role="navigation" aria-label="Navegacao principal"> <div class="container"> <div class="nav-brand-group"><a href="../index.html" class="nav-brand">CCA<span>-Q2</span></a><span class="nav-brand-sep">|</span><a href="https://linnoff88-dev.github.io/arckhe-ai/" target="_blank" class="nav-brand-site">Arckhé</a></div> <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false"> <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"> <line x1="3" y1="6" x2="21" y2="6"/> <line x1="3" y1="12" x2="21" y2="12"/> <line x1="3" y1="18" x2="21" y2="18"/> </svg> </button> <ul class="nav-links" id="navLinks"> <li><a href="../index.html">Inicio</a></li> <li><a href="../mapa/index.html">Mapa</a></li> <li><a href="../cenarios/index.html">Cenarios</a></li> <li><a href="../flashcards/index.html">Flashcards</a></li> <li><a href="index.html" class="active">Camadas</a></li> </ul> </div> </nav> <main> <section class="hero"> <div class="container"> <h1>Aprendizado em <span class="accent">Espiral</span></h1> <p>5 camadas de complexidade crescente &mdash; cada uma constroi sobre a anterior</p> </div> </section> <section class="section"> <div class="container"> <div class="timeline"> <div class="timeline-node reveal"> <div class="timeline-number">1</div> <div class="timeline-card"> <div class="timeline-card-header"> <h3>Fundamentos</h3> <span class="timeline-week">Semana 1</span> </div> <p class="timeline-desc">Os alicerces de tudo: entenda o que e o Claude, como funciona o loop agentico e como criar sua primeira ferramenta. A base sobre a qual todas as camadas seguintes serao construidas.</p> <div class="timeline-topics"> <h4>Topicos</h4> <ul> <li>API basica do Claude</li> <li>Loop agentico (stop_reason)</li> <li>Primeira ferramenta</li> <li>Model-driven decisions</li> </ul> </div> <div class="timeline-project"> <h4>Projeto Pratico</h4> <p>Chatbot simples que consulta API externa via tool, com decisoes guiadas pelo modelo.</p> </div> <div class="timeline-footer"> <div class="badges"> <span class="badge badge-d1">D1 Agentic</span> <span class="badge badge-d2">D2 Tools</span> </div> <a href="camada-1/index.html" class="timeline-link"> Explorar camada <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> </a> </div> </div> </div> <div class="timeline-node reveal"> <div class="timeline-number">2</div> <div class="timeline-card"> <div class="timeline-card-header"> <h3>Estrutura</h3> <span class="timeline-week">Semana 2</span> </div> <p class="timeline-desc">Organizacao e configuracao: CLAUDE.md, commands, skills, few-shot prompting e saidas estruturadas com JSON schemas. Transforme prompts vagos em resultados previsiveis.</p> <div class="timeline-topics"> <h4>Topicos</h4> <ul> <li>CLAUDE.md e hierarquia</li> <li>Commands e Skills</li> <li>Few-shot prompting</li> <li>JSON schemas e tool_choice</li> </ul> </div> <div class="timeline-project"> <h4>Projeto Pratico</h4> <p>Extrator de dados que converte documentos em JSON estruturado. Evolui o chatbot da Camada 1.</p> </div> <div class="timeline-footer"> <div class="badges"> <span class="badge badge-d3">D3 Claude Code</span> <span class="badge badge-d4">D4 Prompts</span> </div> <a href="camada-2/index.html" class="timeline-link"> Explorar camada <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> </a> </div> </div> </div> <div class="timeline-node reveal"> <div class="timeline-number">3</div> <div class="timeline-card"> <div class="timeline-card-header"> <h3>Confiabilidade</h3> <span class="timeline-week">Semana 3</span> </div> <p class="timeline-desc">Garantias deterministicas com hooks, validacao com retry loops, erros estruturados e gerenciamento de contexto. Construa sistemas confiaveis em producao.</p> <div class="timeline-topics"> <h4>Topicos</h4> <ul> <li>Hooks vs Prompts</li> <li>Retry com feedback</li> <li>Erros estruturados</li> <li>Gerenciamento de contexto</li> </ul> </div> <div class="timeline-project"> <h4>Projeto Pratico</h4> <p>Agente de suporte com compliance via hooks, escalation patterns e handoff estruturado.</p> </div> <div class="timeline-footer"> <div class="badges"> <span class="badge badge-d1">D1 Hooks</span> <span class="badge badge-d4">D4 Validacao</span> <span class="badge badge-d5">D5 Contexto</span> </div> <a href="camada-3/index.html" class="timeline-link"> Explorar camada <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> </a> </div> </div> </div> <div class="timeline-node reveal"> <div class="timeline-number">4</div> <div class="timeline-card"> <div class="timeline-card-header"> <h3>Escala</h3> <span class="timeline-week">Semana 4</span> </div> <p class="timeline-desc">Sistemas multi-agente, MCP servers, CI/CD com Claude Code e revisao independente. Escale seus agentes para producao real.</p> <div class="timeline-topics"> <h4>Topicos</h4> <ul> <li>Multi-agente hub-and-spoke</li> <li>MCP servers (.mcp.json)</li> <li>CI/CD com -p flag</li> <li>Revisao independente</li> </ul> </div> <div class="timeline-project"> <h4>Projeto Pratico</h4> <p>Sistema multi-agente de pesquisa com coordenador e subagentes especializados.</p> </div> <div class="timeline-footer"> <div class="badges"> <span class="badge badge-d1">D1 Multi-Agent</span> <span class="badge badge-d2">D2 MCP</span> <span class="badge badge-d3">D3 CI/CD</span> </div> <a href="camada-4/index.html" class="timeline-link"> Explorar camada <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> </a> </div> </div> </div> <div class="timeline-node reveal"> <div class="timeline-number">5</div> <div class="timeline-card"> <div class="timeline-card-header"> <h3>Simulado</h3> <span class="timeline-week">Semana 5</span> </div> <p class="timeline-desc">Revisao completa das 5 regras de ouro, mini-quiz por dominio e dicas finais para o exame. Consolide tudo que aprendeu.</p> <div class="timeline-topics"> <h4>Topicos</h4> <ul> <li>5 Regras de Ouro</li> <li>15 questoes interativas</li> <li>Dicas para o exame</li> <li>Links de revisao</li> </ul> </div> <div class="timeline-project"> <h4>Projeto Final</h4> <p>Simulado completo integrando todos os dominios. Valide sua preparacao para o exame.</p> </div> <div class="timeline-footer"> <div class="badges"> <span class="badge badge-d1">D1</span> <span class="badge badge-d2">D2</span> <span class="badge badge-d3">D3</span> <span class="badge badge-d4">D4</span> <span class="badge badge-d5">D5</span> </div> <a href="camada-5/index.html" class="timeline-link"> Explorar camada <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> </a> </div> </div> </div> </div> </div> </section> </main> <footer class="footer"> <div class="container"> CCA-Q2 &mdash; Preparatorio Claude Certified Architect </div> </footer> <script> // Mobile nav toggle
     document.getElementById('navToggle').addEventListener('click', function() {
       var links = document.getElementById('navLinks');
       links.classList.toggle('open');
@@ -508,7 +52,45 @@
         }
       });
     }, { threshold: 0.15 });
-    reveals.forEach(function(el) { observer.observe(el); });
-  </script>
-</body>
-</html>
+    reveals.forEach(function(el) { observer.observe(el); }); </script> <script> (function () {
+  try {
+    var DEF = { theme: 'papel', font: 'serif', fontScale: 100, lineWidth: 66 };
+    var p = {};
+    try { var raw = localStorage.getItem('arckhe.prefs');
+      if (raw) { var j = JSON.parse(raw); if (j && typeof j === 'object') p = j; } } catch (e) {}
+    var html = document.documentElement;
+    function set(k, v) { p[k] = v; try { localStorage.setItem('arckhe.prefs', JSON.stringify(p)); } catch (e) {} apply(); }
+    function apply() {
+      var t = p.theme || DEF.theme; if (t === 'dark') t = 'escuro';
+      var f = p.font || DEF.font; var s = p.fontScale || DEF.fontScale; var w = p.lineWidth || DEF.lineWidth;
+      html.setAttribute('data-theme', t);
+      try { html.style.colorScheme = (t === 'escuro') ? 'dark' : 'light'; } catch (e) {}
+      html.setAttribute('data-font', f);
+      html.setAttribute('data-fontscale', String(s));
+      html.setAttribute('data-line-width', String(w));
+      var sel = '[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]';
+      document.querySelectorAll(sel).forEach(function (b) {
+        var key, val;
+        if (b.hasAttribute('data-arckhe-set-theme')) { key = 'theme'; val = b.getAttribute('data-arckhe-set-theme'); }
+        else if (b.hasAttribute('data-arckhe-set-font')) { key = 'font'; val = b.getAttribute('data-arckhe-set-font'); }
+        else if (b.hasAttribute('data-arckhe-set-fontscale')) { key = 'fontScale'; val = b.getAttribute('data-arckhe-set-fontscale'); }
+        else { key = 'lineWidth'; val = b.getAttribute('data-arckhe-set-linewidth'); }
+        var cur = p[key] != null ? String(p[key]) : String(DEF[key]);
+        if (key === 'theme' && cur === 'dark') cur = 'escuro';
+        var on = cur === String(val);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.classList.toggle('is-active', on);
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-arckhe-set-theme],[data-arckhe-set-font],[data-arckhe-set-fontscale],[data-arckhe-set-linewidth]');
+      if (!b) return;
+      if (b.hasAttribute('data-arckhe-set-theme')) set('theme', b.getAttribute('data-arckhe-set-theme'));
+      else if (b.hasAttribute('data-arckhe-set-font')) set('font', b.getAttribute('data-arckhe-set-font'));
+      else if (b.hasAttribute('data-arckhe-set-fontscale')) set('fontScale', +b.getAttribute('data-arckhe-set-fontscale'));
+      else set('lineWidth', +b.getAttribute('data-arckhe-set-linewidth'));
+    });
+    apply();
+  } catch (err) {}
+})(); </script>
+</body> </html> 
